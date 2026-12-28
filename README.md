@@ -6,7 +6,7 @@ Works for products with a website conversion: e-commerce, subscriptions, courses
 
 [Русская версия](README.ru.md)
 
-> **Status:** tested against a simulated Meta only. Make your first real ad set in the default `PAUSED` mode and check it by eye.
+> **Status:** based on the logic of a launcher we use every day, rewritten for general use. This version has been tested on a Meta simulator, not yet on a live account. Start with one ad set in the default `PAUSED` mode and check it in Ads Manager.
 
 ## Try it in one minute
 
