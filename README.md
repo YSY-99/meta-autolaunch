@@ -93,6 +93,18 @@ Do not rename files after launch: the name is how the robot remembers a creative
 
 Scores are optional. Put them in `scores.csv` (see `scores.example.csv`): higher score, earlier launch.
 
+### Videos
+
+Put `.mp4` or `.mov` files in the same folder. Nothing to configure and no extra upload service: files go from your computer straight to Meta.
+
+1. Up to 50 MB goes in one request. Larger files go in chunks, and Meta says which chunk to send next.
+2. If a chunk hits a temporary network or Meta error, only that chunk is sent again.
+3. The robot waits up to 10 minutes until Meta finishes processing. An ad made too early may be refused.
+4. The cover is the frame at 0.5 s, cut by [ffmpeg](https://ffmpeg.org). Install it before launching videos.
+5. A file is uploaded once per ad account, then reused.
+
+The code is in `meta_client.py` (`upload_video`) and `builder.py` (`upload`).
+
 ## Rules
 
 - **Select.** A new creative passes if it is not banned and not already running in the robot's own campaigns. A second attempt needs all of this: the old ad was turned off, it spent something but less than `retry_below`, and attempts are left. Ads rejected by Meta are not relaunched.

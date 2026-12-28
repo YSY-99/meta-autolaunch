@@ -558,6 +558,40 @@ def test_client_requests(monkeypatch):
     assert 'secret' not in str(calls)
 
 
+def test_large_video_goes_in_chunks_and_small_in_one_request(tmp_path, monkeypatch):
+    from autolaunch import meta_client
+    video, m, got, phases = tmp_path / 'v.mp4', MetaClient('t', 'v1'), {}, []
+    video.write_bytes(b'0123456789')
+
+    class R:
+        status_code = 200
+        def __init__(self, j): self.j = j
+        def json(self): return self.j
+
+    def request(method, url, data=None, files=None, **k):
+        if method == 'GET':
+            return R({'status': {'video_status': 'ready'}})
+        phase = data.get('upload_phase', 'whole')
+        phases.append(phase)
+        if phase == 'whole':
+            return R({'id': '8'})
+        if phase == 'start':
+            return R({'video_id': '9', 'upload_session_id': 's', 'start_offset': '0', 'end_offset': '4'})
+        if phase == 'transfer':
+            at = int(data['start_offset'])
+            got[at] = files['video_file_chunk'][1]
+            nxt = at + len(got[at])
+            return R({'start_offset': str(nxt), 'end_offset': str(min(nxt + 4, 10))})
+        return R({'success': True})
+    monkeypatch.setattr(m.http, 'request', request)
+    assert m.upload_video('1', video) == '8' and phases == ['whole']
+    monkeypatch.setattr(meta_client, 'CHUNK_FROM', 5)
+    phases.clear()
+    assert m.upload_video('1', video) == '9'
+    assert phases == ['start', 'transfer', 'transfer', 'transfer', 'finish']
+    assert b''.join(got[k] for k in sorted(got)) == b'0123456789'
+
+
 def test_demo_runs_without_meta(tmp_path, capsys):
     demo.main(tmp_path)
     out = capsys.readouterr().out
