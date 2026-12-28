@@ -1,0 +1,11 @@
+.env
+config.yaml
+copy.yaml
+scores.csv
+creatives/
+state/
+__pycache__/
+.pytest_cache/
+.venv/
+*.log
+.DS_Store

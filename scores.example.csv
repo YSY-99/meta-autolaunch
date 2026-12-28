@@ -1,0 +1,3 @@
+key,funnel,lang,score,lane
+example_concept_1,funnel_a,en,0.80,new
+example_concept_2,funnel_a,en,0.35,backlog

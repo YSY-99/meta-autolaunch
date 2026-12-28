@@ -1,0 +1,100 @@
+# Copy to config.yaml and replace every REPLACE_ME.
+# The numbers are neutral samples that make the kit run. They are not recommendations: set your own.
+
+mode: dry                  # off - do nothing; dry - plan only; live - create objects in Meta
+timezone: UTC              # defines what "today" means for a run
+
+currency: USD              # every account must use it; checked against Meta on each run
+
+meta:
+  api_version: v27.0       # versions expire in about a year: check Meta's changelog
+  token_env: META_TOKEN    # name of the environment variable, not the token itself
+
+paths:
+  creatives: ./creatives   # creatives/<funnel>/<language>/files
+  scores: ./scores.csv     # optional: key,funnel,lang,score,lane
+  copy: ./copy.yaml
+  db: ./state/autolaunch.db
+  work: ./state/work       # video covers
+
+launch:
+  status: PAUSED           # PAUSED - ad sets wait for you to turn them on
+                           # ACTIVE - ad sets start spending by themselves at account midnight
+  objective: OUTCOME_SALES # OUTCOME_LEADS for website leads
+  optimization_goal: OFFSITE_CONVERSIONS
+  billing_event: IMPRESSIONS
+  bid_strategy: LOWEST_COST_WITHOUT_CAP   # or COST_CAP / LOWEST_COST_WITH_BID_CAP
+  bid_amount: null         # required for the last two strategies
+  adset_budget: 10         # daily budget of one ad set
+  call_to_action: LEARN_MORE
+  special_ad_categories: []            # e.g. [HOUSING], [EMPLOYMENT]; these also restrict targeting
+  special_ad_category_countries: []    # e.g. ["US"] when a category is set
+  url_tags: "utm_source=meta&utm_medium=paid&utm_campaign={{campaign.id}}&utm_content={{adset.id}}&utm_term={{ad.id}}"
+
+audience:
+  age_min: 18
+  age_max: 65
+  advantage_audience: true # Meta may look beyond the audience; then age_min must be 18-25 and age_max 65
+
+naming:
+  prefix: XX               # your initials or team code
+  separator: " / "
+  marker: AUTO             # how the robot recognises its own campaigns
+
+groups:
+  size: 4                  # creatives per ad set
+  min_size: 3              # fewer than this: wait for new creatives
+  explore_share: 0.1       # share of ad sets filled at random instead of by score
+
+lanes: [new, backlog]      # creative types by priority; never mixed in one ad set
+
+rules:
+  max_attempts: 2          # launches per creative and cell, in total
+  retry_after_days: 5      # do not judge an attempt earlier
+  retry_below: 5           # turned off after spending less than this: not really tested, may be retried
+  duplicate_days: 2        # duplicate protection window
+  duplicate_spend: 10      # spent this much in the window: already running, do not copy
+  banned: []               # parts of file names that must never launch
+
+limits:
+  groups_per_day: 4
+  daily_spend_cap: 100     # planning cap across all accounts in this file; Meta itself does not enforce it
+  adsets_per_campaign: 100 # below Meta's limit; then the next campaign part opens
+  page_ads_margin: 5       # ad slots to leave free on the page
+  fail_stop: 4             # this many errors in a row stop the run
+
+funnels:                   # a funnel is a product, an offer or a landing page
+  funnel_a:
+    promoted_object:       # passed to Meta as is
+      pixel_id: "REPLACE_ME"
+      custom_event_type: PURCHASE      # LEAD, COMPLETE_REGISTRATION, START_TRIAL...
+
+languages:
+  en:
+    locales: []            # Meta locale IDs (Targeting Search, type=adlocale); [] - no restriction
+
+geo:                       # required for every funnel|language pair, even if empty
+  "funnel_a|en":
+    include: []            # [] - worldwide; otherwise country codes: ["US", "CA"]
+    exclude: []            # quote Norway: "NO", or YAML reads it as false
+
+accounts:
+  account_1:
+    account_id: "REPLACE_ME"   # without act_
+    page_id: "REPLACE_ME"
+    instagram_id: ""           # optional
+    funnels: [funnel_a]        # funnels whose pixel this account can use
+    groups_per_day: 2
+    weight: 1                  # share of load relative to other accounts
+    attribution:
+      - {event_type: CLICK_THROUGH, window_days: 7}
+    excluded_audiences: []
+    dsa:                       # who advertises and who pays; required for the EU
+      beneficiary: ""
+      payor: ""
+
+cells:                         # cell = funnel x language
+  - funnel: funnel_a
+    lang: en
+    weight: 1                  # share of the day's ad sets
+    accounts: [account_1]

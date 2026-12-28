@@ -1,0 +1,5 @@
+requests>=2.28
+PyYAML>=6.0
+tzdata
+pytest
+urllib3<2; python_version < "3.10"

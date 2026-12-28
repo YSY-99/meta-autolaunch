@@ -1,0 +1,7 @@
+# Copy to copy.yaml. The key is funnel|language.
+"funnel_a|en":
+  link: "https://example.com/REPLACE_ME"
+  message: "REPLACE_ME"
+  headline: "REPLACE_ME"
+  description: ""
+  display_link: "example.com"
